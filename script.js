@@ -1,3 +1,4 @@
+// Phase 2: Player Movement and Controls | Phase 3: 5-Level Progression System
 (() => {
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
