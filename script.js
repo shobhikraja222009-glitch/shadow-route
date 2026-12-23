@@ -1,4 +1,4 @@
-(() => {
+// Phase 2: Player Movement and Controls(() => {
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
 
