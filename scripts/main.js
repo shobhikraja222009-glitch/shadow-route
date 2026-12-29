@@ -21,6 +21,13 @@
       this.caughtScreen = document.getElementById("caught-screen");
       this.retryBtn = document.getElementById("retry-btn");
       this.caughtMenuBtn = document.getElementById("caught-menu-btn");
+      this.victoryScreen = document.getElementById("victory-screen");
+      this.victoryHeading = document.getElementById("victory-heading");
+      this.victoryStatus = document.getElementById("victory-status");
+      this.victoryScore = document.getElementById("victory-score");
+      this.victoryTime = document.getElementById("victory-time");
+      this.nextLevelBtn = document.getElementById("next-level-btn");
+      this.victoryMenuBtn = document.getElementById("victory-menu-btn");
 
       if (!this.canvas || !this.canvas.getContext) {
         console.error("[ShadowRoute] Canvas element or 2D context not available.");
@@ -33,6 +40,8 @@
       this.currentLevelIndex = 0;
       this.guardStates = [];
       this.elapsedTime = 0;
+      this.levelTime = 0;
+      this.score = 0;
       this.lastTimestamp = 0;
       this.rafId = null;
 
@@ -75,6 +84,14 @@
 
       if (this.caughtMenuBtn) {
         this.caughtMenuBtn.addEventListener("click", () => this.returnToMenu());
+      }
+
+      if (this.nextLevelBtn) {
+        this.nextLevelBtn.addEventListener("click", () => this.nextLevel());
+      }
+
+      if (this.victoryMenuBtn) {
+        this.victoryMenuBtn.addEventListener("click", () => this.returnToMenu());
       }
     }
 
@@ -129,6 +146,7 @@
       if (this.hudLevelName) this.hudLevelName.textContent = level.name;
       if (this.hudDifficulty) this.hudDifficulty.textContent = level.difficulty.toUpperCase();
 
+      this.levelTime = 0;
       this.player.spawnAt(level.spawn.col, level.spawn.row);
     }
 
@@ -219,6 +237,63 @@
       }
     }
 
+    _checkExitReached(level) {
+      const ts = GAME_CONFIG.canvas.tileSize;
+      const ex = level.extraction;
+      const x = ex.col * ts;
+      const y = ex.row * ts;
+      const w = ex.w * ts;
+      const h = ex.h * ts;
+
+      if (
+        this.player.x >= x &&
+        this.player.x <= x + w &&
+        this.player.y >= y &&
+        this.player.y <= y + h
+      ) {
+        this._triggerVictory(level);
+      }
+    }
+
+    _triggerVictory(level) {
+      this.state = GAME_STATES.LEVEL_COMPLETE;
+      this.player.resetInput();
+
+      const timeBonus = Math.max(0, Math.round((level.parTimeSec - this.levelTime) * 20));
+      const baseScore = 500 + level.id * 100;
+      const stealthBonus = this.maxAlert < 0.05 ? 250 : 0;
+      const levelScore = baseScore + timeBonus + stealthBonus;
+      this.score += levelScore;
+
+      const isFinalLevel = this.currentLevelIndex >= LEVELS.length - 1;
+      if (this.victoryHeading) {
+        this.victoryHeading.textContent = isFinalLevel ? "MISSION COMPLETE" : "SECTOR CLEARED";
+      }
+      if (this.victoryStatus) {
+        this.victoryStatus.textContent = isFinalLevel
+          ? `All ${LEVELS.length} sectors infiltrated and cleared cleanly.`
+          : `${level.name} extracted cleanly. Ready for the next sector.`;
+      }
+      if (this.victoryScore) this.victoryScore.textContent = String(this.score);
+      if (this.victoryTime) this.victoryTime.textContent = `${this.levelTime.toFixed(1)}s`;
+      if (this.nextLevelBtn) {
+        this.nextLevelBtn.textContent = isFinalLevel ? "Play Again" : "Next Sector";
+      }
+      if (this.victoryScreen) this.victoryScreen.classList.add("is-visible");
+    }
+
+    nextLevel() {
+      if (this.victoryScreen) this.victoryScreen.classList.remove("is-visible");
+      if (this.currentLevelIndex >= LEVELS.length - 1) {
+        this.score = 0;
+        this._loadLevel(0);
+      } else {
+        this._loadLevel(this.currentLevelIndex + 1);
+      }
+      this.state = GAME_STATES.PLAYING;
+      if (this.gameHud) this.gameHud.hidden = false;
+    }
+
     _triggerCaught() {
       this.state = GAME_STATES.CAUGHT;
       this.player.resetInput();
@@ -284,6 +359,7 @@
       this.state = GAME_STATES.PLAYING;
       if (this.titleScreen) this.titleScreen.classList.remove("is-visible");
       if (this.caughtScreen) this.caughtScreen.classList.remove("is-visible");
+      if (this.victoryScreen) this.victoryScreen.classList.remove("is-visible");
       if (this.gameHud) this.gameHud.hidden = false;
       this._loadLevel(this.currentLevelIndex);
     }
@@ -293,6 +369,7 @@
       this.player.resetInput();
       if (this.titleScreen) this.titleScreen.classList.add("is-visible");
       if (this.caughtScreen) this.caughtScreen.classList.remove("is-visible");
+      if (this.victoryScreen) this.victoryScreen.classList.remove("is-visible");
       if (this.gameHud) this.gameHud.hidden = true;
     }
 
@@ -311,9 +388,13 @@
         this.renderer.drawMenuScene(this.elapsedTime);
       } else if (this.state === GAME_STATES.PLAYING) {
         const level = LEVELS[this.currentLevelIndex];
+        this.levelTime += dt;
         this.player.update(dt, level);
         this._updateGuards(dt);
         this._updateDetection(level, dt);
+        if (this.state === GAME_STATES.PLAYING) {
+          this._checkExitReached(level);
+        }
         this.renderer.drawLevelScene(
           level,
           this.guardStates,

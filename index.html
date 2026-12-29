@@ -65,6 +65,36 @@
         </div>
       </section>
 
+      <!-- Victory / Sector Complete Overlay -->
+      <section id="victory-screen" class="screen-overlay" aria-labelledby="victory-title">
+        <div class="title-card victory-card">
+          <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            EXTRACTION COMPLETE
+          </div>
+          <h2 id="victory-title" class="game-title overlay-title">
+            <span class="title-main" id="victory-heading">SECTOR CLEARED</span>
+          </h2>
+          <p id="victory-status" class="game-subtitle">
+            Clean extraction achieved. Ready for the next sector.
+          </p>
+          <div class="victory-stats">
+            <div class="stat-box">
+              <span class="stat-label">SCORE</span>
+              <span id="victory-score" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">TIME</span>
+              <span id="victory-time" class="stat-value">0.0s</span>
+            </div>
+          </div>
+          <div class="title-actions action-row">
+            <button id="next-level-btn" class="btn btn-primary" type="button">Next Sector</button>
+            <button id="victory-menu-btn" class="btn btn-ghost btn-lg" type="button">Title Screen</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Minimal Active Game HUD (shown after clicking Start Game) -->
       <header id="game-hud" class="game-hud" hidden>
         <div class="hud-group">

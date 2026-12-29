@@ -392,6 +392,40 @@ body {
   font-size: 0.85rem;
 }
 
+.victory-card {
+  border-color: rgba(45, 212, 191, 0.42);
+}
+
+.victory-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+}
+
+.stat-box {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(120, 168, 210, 0.16);
+}
+
+.stat-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent-teal);
+}
+
 .hud-stealth.is-alert {
   color: var(--accent-danger);
   background: rgba(244, 63, 94, 0.18);
