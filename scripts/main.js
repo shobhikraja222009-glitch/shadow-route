@@ -18,6 +18,8 @@
       this.hudLevelName = document.getElementById("hud-level-name");
       this.hudDifficulty = document.getElementById("hud-difficulty");
       this.hudStealthStatus = document.getElementById("hud-stealth-status");
+      this.hudTimer = document.getElementById("hud-timer");
+      this.hudScore = document.getElementById("hud-score");
       this.caughtScreen = document.getElementById("caught-screen");
       this.retryBtn = document.getElementById("retry-btn");
       this.caughtMenuBtn = document.getElementById("caught-menu-btn");
@@ -41,7 +43,10 @@
       this.guardStates = [];
       this.elapsedTime = 0;
       this.levelTime = 0;
+      this.timeRemaining = 0;
       this.score = 0;
+      this.penaltyCooldown = 0;
+      this.penaltyFlashTimer = 0;
       this.lastTimestamp = 0;
       this.rafId = null;
 
@@ -147,7 +152,11 @@
       if (this.hudDifficulty) this.hudDifficulty.textContent = level.difficulty.toUpperCase();
 
       this.levelTime = 0;
+      this.timeRemaining = level.parTimeSec || 45;
+      this.penaltyCooldown = 0;
+      this.penaltyFlashTimer = 0;
       this.player.spawnAt(level.spawn.col, level.spawn.row);
+      this._updateHudStats();
     }
 
     _updateGuards(dt) {
@@ -230,10 +239,44 @@
 
       this.player.isDetected = anyAlerted;
       this.maxAlert = maxAlert;
+
+      // Apply score penalty while actively detected by a guard
+      if (anyAlerted) {
+        this.penaltyCooldown -= dt;
+        if (this.penaltyCooldown <= 0) {
+          this.score = Math.max(0, this.score - 50);
+          this.penaltyCooldown = 1.0;
+          this.penaltyFlashTimer = 0.45;
+        }
+      } else {
+        this.penaltyCooldown = Math.max(0, this.penaltyCooldown - dt);
+      }
+
+      if (this.penaltyFlashTimer > 0) {
+        this.penaltyFlashTimer = Math.max(0, this.penaltyFlashTimer - dt);
+      }
+
       this._updateStealthHud();
+      this._updateHudStats();
 
       if (maxAlert >= 1) {
         this._triggerCaught();
+      }
+    }
+
+    _updateHudStats() {
+      if (this.hudTimer) {
+        const secs = Math.max(0, Math.ceil(this.timeRemaining));
+        const m = String(Math.floor(secs / 60)).padStart(2, "0");
+        const s = String(secs % 60).padStart(2, "0");
+        this.hudTimer.textContent = `${m}:${s}`;
+        this.hudTimer.classList.toggle("is-warning", secs <= 15 && secs > 8);
+        this.hudTimer.classList.toggle("is-critical", secs <= 8);
+      }
+
+      if (this.hudScore) {
+        this.hudScore.textContent = `SCORE ${this.score}`;
+        this.hudScore.classList.toggle("is-penalty", this.penaltyFlashTimer > 0);
       }
     }
 
@@ -259,7 +302,7 @@
       this.state = GAME_STATES.LEVEL_COMPLETE;
       this.player.resetInput();
 
-      const timeBonus = Math.max(0, Math.round((level.parTimeSec - this.levelTime) * 20));
+      const timeBonus = Math.max(0, Math.round(this.timeRemaining * 25));
       const baseScore = 500 + level.id * 100;
       const stealthBonus = this.maxAlert < 0.05 ? 250 : 0;
       const levelScore = baseScore + timeBonus + stealthBonus;
@@ -389,9 +432,13 @@
       } else if (this.state === GAME_STATES.PLAYING) {
         const level = LEVELS[this.currentLevelIndex];
         this.levelTime += dt;
+        this.timeRemaining = Math.max(0, this.timeRemaining - dt);
         this.player.update(dt, level);
         this._updateGuards(dt);
         this._updateDetection(level, dt);
+        if (this.state === GAME_STATES.PLAYING && this.timeRemaining <= 0) {
+          this._triggerCaught();
+        }
         if (this.state === GAME_STATES.PLAYING) {
           this._checkExitReached(level);
         }

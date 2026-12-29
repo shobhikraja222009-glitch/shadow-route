@@ -433,6 +433,35 @@ body {
   box-shadow: 0 0 16px rgba(244, 63, 94, 0.3);
 }
 
+.hud-stat {
+  padding: 0.32rem 0.65rem;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  background: rgba(8, 16, 26, 0.82);
+  border: 1px solid var(--border-subtle);
+  transition: color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.hud-timer.is-warning {
+  color: var(--accent-amber);
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.hud-timer.is-critical {
+  color: var(--accent-danger);
+  border-color: rgba(244, 63, 94, 0.6);
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.28);
+}
+
+.hud-score.is-penalty {
+  color: var(--accent-danger);
+  border-color: rgba(244, 63, 94, 0.55);
+}
+
 /* ==========================================================================
    Responsive Adjustments
    ========================================================================== */
