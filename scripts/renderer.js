@@ -314,7 +314,7 @@
         const halfAngle = ((def.visionAngleDeg * Math.PI) / 180) * 0.5;
         ctx.save();
         const grad = ctx.createRadialGradient(g.x, g.y, 10, g.x, g.y, def.visionRange);
-        grad.addColorStop(0, palette.visionFill);
+        grad.addColorStop(0, g.alerted ? "rgba(244, 63, 94, 0.34)" : palette.visionFill);
         grad.addColorStop(1, "rgba(244, 63, 94, 0)");
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -322,6 +322,13 @@
         ctx.arc(g.x, g.y, def.visionRange, g.angle - halfAngle, g.angle + halfAngle);
         ctx.closePath();
         ctx.fill();
+
+        // Crisp cone edge arc
+        ctx.strokeStyle = g.alerted ? "rgba(244, 63, 94, 0.7)" : "rgba(244, 63, 94, 0.24)";
+        ctx.lineWidth = g.alerted ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, def.visionRange, g.angle - halfAngle, g.angle + halfAngle);
+        ctx.stroke();
         ctx.restore();
       }
 
@@ -359,21 +366,9 @@
         ctx.restore();
       }
 
-      // Guards
+      // Guards (distinct animated security sentries)
       for (let i = 0; i < guardStates.length; i += 1) {
-        const g = guardStates[i];
-        ctx.save();
-        ctx.fillStyle = palette.guardCore;
-        ctx.beginPath();
-        ctx.arc(g.x, g.y, 12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(g.x, g.y);
-        ctx.lineTo(g.x + Math.cos(g.angle) * 16, g.y + Math.sin(g.angle) * 16);
-        ctx.stroke();
-        ctx.restore();
+        this._drawGuard(guardStates[i], timeSec);
       }
 
       // Player operative
@@ -382,6 +377,82 @@
       }
 
       this.drawVignette();
+    }
+
+    _drawGuard(g, timeSec) {
+      const ctx = this.ctx;
+      const isWalking = g.animState === "walk";
+      const stride = isWalking ? Math.sin(g.animPhase) : 0;
+
+      ctx.save();
+      ctx.translate(g.x, g.y);
+
+      // Ground contact shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+      ctx.beginPath();
+      ctx.ellipse(0, 7, 13, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Alert pulse ring when guard detects player
+      if (g.alerted) {
+        const pulse = 0.5 + 0.5 * Math.sin(timeSec * 12);
+        ctx.strokeStyle = `rgba(244, 63, 94, ${0.55 + pulse * 0.45})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 18 + pulse * 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.rotate(g.angle);
+
+      // Animated boots
+      ctx.fillStyle = "#11161f";
+      ctx.beginPath();
+      ctx.ellipse(stride * 5, -6, 4.5, 3, 0, 0, Math.PI * 2);
+      ctx.ellipse(-stride * 5, 6, 4.5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Heavy armored shoulder pads / torso
+      ctx.fillStyle = g.alerted ? "#4c1423" : "#2e1a24";
+      ctx.strokeStyle = g.alerted ? "#fb7185" : "#f43f5e";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-8, -11, 16, 22, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Flashlight / scanner mounted on right shoulder
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(4, 7, 9, 4);
+      ctx.fillStyle = g.alerted ? "#fb7185" : "#fde68a";
+      ctx.beginPath();
+      ctx.arc(13, 9, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Security helmet
+      ctx.fillStyle = "#1f2937";
+      ctx.beginPath();
+      ctx.arc(1, 0, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Visor strip
+      ctx.fillStyle = g.alerted ? "#ff2e63" : "#f59e0b";
+      ctx.fillRect(5.5, -4, 3.2, 8);
+
+      ctx.restore();
+
+      // Floating alert exclamation mark above alerted guard
+      if (g.alerted) {
+        ctx.save();
+        ctx.font = "800 16px ui-monospace, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fb7185";
+        ctx.fillText("!", g.x, g.y - 24);
+        ctx.restore();
+      }
     }
 
     _drawPlayer(player, timeSec) {

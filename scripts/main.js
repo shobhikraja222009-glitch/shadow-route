@@ -98,12 +98,18 @@
       this.guardStates = level.guards.map((def) => {
         const start = def.waypoints[0];
         const next = def.waypoints[1] || start;
+        const initAngle = Math.atan2((next.row - start.row) * ts, (next.col - start.col) * ts);
         return {
           def,
           x: start.col * ts,
           y: start.row * ts,
           targetIndex: def.waypoints.length > 1 ? 1 : 0,
-          angle: Math.atan2((next.row - start.row) * ts, (next.col - start.col) * ts),
+          angle: initAngle,
+          targetAngle: initAngle,
+          animPhase: Math.random() * Math.PI * 2,
+          animState: "walk",
+          pauseTimer: 0,
+          alerted: false,
         };
       });
 
@@ -116,25 +122,53 @@
 
     _updateGuards(dt) {
       const ts = GAME_CONFIG.canvas.tileSize;
+      const turnRate = 4.2; // radians per second for smooth turning
+
       for (let i = 0; i < this.guardStates.length; i += 1) {
         const g = this.guardStates[i];
         const waypoints = g.def.waypoints;
         if (waypoints.length < 2) continue;
 
-        const target = waypoints[g.targetIndex];
-        const tx = target.col * ts;
-        const ty = target.row * ts;
-        const dx = tx - g.x;
-        const dy = ty - g.y;
-        const dist = Math.hypot(dx, dy);
-
-        if (dist < 4) {
-          g.targetIndex = (g.targetIndex + 1) % waypoints.length;
+        if (g.pauseTimer > 0) {
+          g.pauseTimer = Math.max(0, g.pauseTimer - dt);
+          g.animState = "idle";
+          g.animPhase += dt * 2.2;
         } else {
-          const step = g.def.speed * dt;
-          g.x += (dx / dist) * Math.min(step, dist);
-          g.y += (dy / dist) * Math.min(step, dist);
-          g.angle = Math.atan2(dy, dx);
+          const target = waypoints[g.targetIndex];
+          const tx = target.col * ts;
+          const ty = target.row * ts;
+          const dx = tx - g.x;
+          const dy = ty - g.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < 4) {
+            g.targetIndex = (g.targetIndex + 1) % waypoints.length;
+            const nextWp = waypoints[g.targetIndex];
+            g.targetAngle = Math.atan2(
+              (nextWp.row - target.row) * ts,
+              (nextWp.col - target.col) * ts
+            );
+            g.pauseTimer = 0.55;
+            g.animState = "idle";
+          } else {
+            g.targetAngle = Math.atan2(dy, dx);
+            const step = g.def.speed * dt;
+            g.x += (dx / dist) * Math.min(step, dist);
+            g.y += (dy / dist) * Math.min(step, dist);
+            g.animState = "walk";
+            g.animPhase += dt * 7.5 * (g.def.speed / 75);
+          }
+        }
+
+        // Smooth shortest-arc turning toward targetAngle
+        let diff = g.targetAngle - g.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        const maxTurn = turnRate * dt;
+        if (Math.abs(diff) <= maxTurn) {
+          g.angle = g.targetAngle;
+        } else {
+          g.angle += Math.sign(diff) * maxTurn;
         }
       }
     }
@@ -142,6 +176,9 @@
     _updateDetection(level) {
       // Safe zone protection: guards cannot detect the player while hidden in a shadow zone
       if (this.player.inShadow) {
+        for (let i = 0; i < this.guardStates.length; i += 1) {
+          this.guardStates[i].alerted = false;
+        }
         this.player.isDetected = false;
         this._updateStealthHud();
         return;
@@ -149,10 +186,9 @@
 
       let detected = false;
       for (let i = 0; i < this.guardStates.length; i += 1) {
-        if (this._canGuardSeePlayer(this.guardStates[i], this.player, level.walls)) {
-          detected = true;
-          break;
-        }
+        const sees = this._canGuardSeePlayer(this.guardStates[i], this.player, level.walls);
+        this.guardStates[i].alerted = sees;
+        if (sees) detected = true;
       }
 
       this.player.isDetected = detected;
