@@ -47,6 +47,8 @@
       this.player = new Player();
       this.state = GAME_STATES.MENU;
       this.currentLevelIndex = 0;
+      this.unlockedCount = this._loadUnlockedCount();
+      this.completedLevels = this._loadCompletedLevels();
       this.guardStates = [];
       this.elapsedTime = 0;
       this.levelTime = 0;
@@ -108,7 +110,10 @@
       }
 
       if (this.levelsBtn) {
-        this.levelsBtn.addEventListener("click", () => this._showOverlay(this.levelsScreen));
+        this.levelsBtn.addEventListener("click", () => {
+          this._buildLevelsGrid();
+          this._showOverlay(this.levelsScreen);
+        });
       }
 
       if (this.levelsBackBtn) {
@@ -124,22 +129,68 @@
       }
     }
 
+    _loadUnlockedCount() {
+      try {
+        const raw = Number(global.localStorage.getItem("shadow_route_unlocked") || "1");
+        return Math.max(1, Math.min(LEVELS.length, Number.isFinite(raw) ? raw : 1));
+      } catch (_err) {
+        return 1;
+      }
+    }
+
+    _loadCompletedLevels() {
+      try {
+        const raw = JSON.parse(global.localStorage.getItem("shadow_route_completed") || "[]");
+        return new Set(Array.isArray(raw) ? raw : []);
+      } catch (_err) {
+        return new Set();
+      }
+    }
+
+    _saveProgress() {
+      try {
+        global.localStorage.setItem("shadow_route_unlocked", String(this.unlockedCount));
+        global.localStorage.setItem(
+          "shadow_route_completed",
+          JSON.stringify(Array.from(this.completedLevels))
+        );
+      } catch (_err) {
+        // Ignore storage quota / privacy mode errors
+      }
+    }
+
     _buildLevelsGrid() {
       if (!this.levelsGrid) return;
       this.levelsGrid.innerHTML = "";
       LEVELS.forEach((level, index) => {
+        const isUnlocked = index < this.unlockedCount;
+        const isCleared = this.completedLevels.has(level.id);
+
         const card = document.createElement("button");
         card.type = "button";
-        card.className = "level-card";
+        card.className = `level-card${isUnlocked ? "" : " is-locked"}`;
+        card.disabled = !isUnlocked;
+
+        let badgeHtml = "";
+        if (isCleared) {
+          badgeHtml = `<span class="level-card-badge is-cleared">CLEARED</span>`;
+        } else if (!isUnlocked) {
+          badgeHtml = `<span class="level-card-badge is-locked">LOCKED</span>`;
+        }
+
         card.innerHTML = `
           <span class="level-card-code">${level.code}</span>
           <span class="level-card-name">${level.name}</span>
           <span class="level-card-meta">${level.difficulty.toUpperCase()} · PAR ${level.parTimeSec}s</span>
+          ${badgeHtml}
         `;
-        card.addEventListener("click", () => {
-          this.currentLevelIndex = index;
-          this.startGame();
-        });
+
+        if (isUnlocked) {
+          card.addEventListener("click", () => {
+            this.currentLevelIndex = index;
+            this.startGame();
+          });
+        }
         this.levelsGrid.appendChild(card);
       });
     }
@@ -365,6 +416,14 @@
       const stealthBonus = this.maxAlert < 0.05 ? 250 : 0;
       const levelScore = baseScore + timeBonus + stealthBonus;
       this.score += levelScore;
+
+      // Mark sector cleared & unlock the next sector
+      this.completedLevels.add(level.id);
+      if (this.currentLevelIndex + 2 > this.unlockedCount) {
+        this.unlockedCount = Math.min(LEVELS.length, this.currentLevelIndex + 2);
+      }
+      this._saveProgress();
+      this._buildLevelsGrid();
 
       const isFinalLevel = this.currentLevelIndex >= LEVELS.length - 1;
       if (this.victoryHeading) {

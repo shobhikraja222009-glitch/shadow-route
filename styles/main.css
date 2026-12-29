@@ -312,6 +312,42 @@ body {
   color: var(--text-muted);
 }
 
+.level-card.is-locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  border-color: rgba(120, 168, 210, 0.1);
+}
+
+.level-card.is-locked:hover {
+  transform: none;
+  background: rgba(10, 18, 30, 0.82);
+  border-color: rgba(120, 168, 210, 0.1);
+  box-shadow: none;
+}
+
+.level-card-badge {
+  display: inline-block;
+  margin-top: 0.45rem;
+  padding: 0.16rem 0.42rem;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.level-card-badge.is-cleared {
+  color: var(--accent-teal);
+  background: rgba(45, 212, 191, 0.14);
+  border: 1px solid rgba(45, 212, 191, 0.4);
+}
+
+.level-card-badge.is-locked {
+  color: var(--text-muted);
+  background: rgba(142, 163, 184, 0.1);
+  border: 1px solid rgba(142, 163, 184, 0.24);
+}
+
 .howto-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
