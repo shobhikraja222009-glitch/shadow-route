@@ -483,11 +483,24 @@
       const ctx = this.ctx;
       const x = player.x;
       const y = player.y;
-      const isWalking = player.animState === "walk";
-      const stride = isWalking ? Math.sin(player.animPhase) : 0;
-      const bob = isWalking
-        ? Math.abs(Math.sin(player.animPhase)) * 1.6
-        : Math.sin(player.animPhase) * 0.9;
+      const wb = typeof player.walkBlend === "number" ? player.walkBlend : (player.animState === "walk" ? 1 : 0);
+      const stride = Math.sin(player.animPhase) * wb;
+      const bob = Math.abs(Math.sin(player.animPhase)) * 1.8 * wb + Math.sin(player.animPhase) * 0.85 * (1 - wb);
+
+      // Subtle fading footstep trail behind walking operative
+      if (player.trail && player.trail.length > 0) {
+        ctx.save();
+        for (let i = 0; i < player.trail.length; i += 1) {
+          const t = player.trail[i];
+          const alpha = Math.max(0, t.life * (player.inShadow ? 0.16 : 0.28));
+          const r = t.radius + (1 - t.life) * 4.5;
+          ctx.fillStyle = `rgba(45, 212, 191, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
 
       ctx.save();
       ctx.translate(x, y);
@@ -573,13 +586,13 @@
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // Subtle forward chevron while moving
-      if (isWalking) {
-        ctx.strokeStyle = "rgba(45, 212, 191, 0.65)";
+      // Subtle forward chevron smoothly fading in with walkBlend
+      if (wb > 0.08) {
+        ctx.strokeStyle = `rgba(45, 212, 191, ${0.7 * wb})`;
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(13, -4);
-        ctx.lineTo(17, 0);
+        ctx.lineTo(17 + wb * 1.5, 0);
         ctx.lineTo(13, 4);
         ctx.stroke();
       }

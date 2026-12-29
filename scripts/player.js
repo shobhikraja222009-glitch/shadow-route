@@ -45,6 +45,9 @@
       this.targetAngle = 0;
       this.animState = "idle";
       this.animPhase = 0;
+      this.walkBlend = 0;
+      this.footstepTimer = 0;
+      this.trail = [];
       this.isMoving = false;
       this.inShadow = false;
       this.shadowBlend = 0;
@@ -70,6 +73,9 @@
       this.targetAngle = 0;
       this.animState = "idle";
       this.animPhase = 0;
+      this.walkBlend = 0;
+      this.footstepTimer = 0;
+      this.trail = [];
       this.isMoving = false;
       this.inShadow = false;
       this.shadowBlend = 0;
@@ -158,16 +164,39 @@
         if (this.vy > 0) this.vy = 0;
       }
 
-      // Update animation state & phase
+      // Update animation state & phase with smooth idle/walk cross-fade
       const speed = Math.hypot(this.vx, this.vy);
       this.isMoving = speed > 8;
+      const targetWalkBlend = this.isMoving ? Math.min(1, speed / this.walkSpeed) : 0;
+      this.walkBlend += (targetWalkBlend - this.walkBlend) * Math.min(1, dt * 10);
+
       if (this.isMoving) {
         this.animState = "walk";
         const speedRatio = Math.min(1.2, speed / this.walkSpeed);
         this.animPhase += dt * this.walkCycleSpeed * speedRatio;
+
+        // Spawn subtle footstep dust trail while walking
+        this.footstepTimer -= dt;
+        if (this.footstepTimer <= 0) {
+          this.trail.push({
+            x: this.x - Math.cos(this.facingAngle) * 6,
+            y: this.y - Math.sin(this.facingAngle) * 6,
+            life: 1.0,
+            radius: 3.2,
+          });
+          if (this.trail.length > 8) this.trail.shift();
+          this.footstepTimer = 0.14;
+        }
       } else {
         this.animState = "idle";
         this.animPhase += dt * this.idlePulseSpeed;
+        this.footstepTimer = 0;
+      }
+
+      // Fade existing trail puffs
+      for (let i = this.trail.length - 1; i >= 0; i -= 1) {
+        this.trail[i].life -= dt * 2.4;
+        if (this.trail[i].life <= 0) this.trail.splice(i, 1);
       }
 
       // Detect if inside any shadow cover zone
