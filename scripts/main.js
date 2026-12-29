@@ -21,6 +21,9 @@
       this.hudTimer = document.getElementById("hud-timer");
       this.hudScore = document.getElementById("hud-score");
       this.caughtScreen = document.getElementById("caught-screen");
+      this.caughtEyebrow = document.getElementById("caught-eyebrow");
+      this.caughtHeading = document.getElementById("caught-heading");
+      this.caughtStatus = document.getElementById("caught-status");
       this.retryBtn = document.getElementById("retry-btn");
       this.caughtMenuBtn = document.getElementById("caught-menu-btn");
       this.victoryScreen = document.getElementById("victory-screen");
@@ -524,15 +527,33 @@
       if (this.gameHud) this.gameHud.hidden = false;
     }
 
-    _triggerCaught() {
+    _triggerCaught(reason = "detected") {
       this.state = GAME_STATES.CAUGHT;
       this.player.resetInput();
       if (this.audio) this.audio.playDefeat();
-      if (this.caughtScreen) this.caughtScreen.classList.add("is-visible");
+      if (reason === "timeout") {
+        if (this.caughtEyebrow) this.caughtEyebrow.textContent = "MISSION FAILED";
+        if (this.caughtHeading) this.caughtHeading.textContent = "TIME EXPIRED";
+        if (this.caughtStatus) {
+          this.caughtStatus.textContent = "The extraction window closed before you reached the exit.";
+        }
+      } else {
+        if (this.caughtEyebrow) this.caughtEyebrow.textContent = "COVER BLOWN";
+        if (this.caughtHeading) this.caughtHeading.textContent = "DETECTED";
+        if (this.caughtStatus) {
+          this.caughtStatus.textContent =
+            "A security sentry spotted you outside shadow cover. Time your move and stay in the dark.";
+        }
+      }
+      this._showOverlay(this.caughtScreen);
     }
 
     retryLevel() {
       this._showOverlay(null);
+      this.maxAlert = 0;
+      this.penaltyCooldown = 0;
+      this.penaltyFlashTimer = 0;
+      this.lastTimestamp = 0;
       this.state = GAME_STATES.PLAYING;
       this._loadLevel(this.currentLevelIndex);
       if (this.gameHud) this.gameHud.hidden = false;
@@ -626,7 +647,7 @@
         this._updateGuards(dt);
         this._updateDetection(level, dt);
         if (this.state === GAME_STATES.PLAYING && this.timeRemaining <= 0) {
-          this._triggerCaught();
+          this._triggerCaught("timeout");
         }
         if (this.state === GAME_STATES.PLAYING) {
           this._checkExitReached(level);
