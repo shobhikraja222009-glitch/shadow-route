@@ -640,6 +640,7 @@
         const level = LEVELS[this.currentLevelIndex];
         this.levelTime += dt;
         this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+        this.renderer.updateAmbient(dt);
         this.player.update(dt, level);
         if (this.player.isMoving && this.audio) {
           this.audio.playFootstep(this.player.inShadow);

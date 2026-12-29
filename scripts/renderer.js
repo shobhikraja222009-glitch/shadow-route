@@ -276,10 +276,20 @@
         ctx.restore();
       }
 
-      // Extraction zone
+      // Extraction zone with glowing beacon
       const ex = level.extraction;
       const pulse = 0.5 + 0.5 * Math.sin(timeSec * 3);
+      const exCx = (ex.col + ex.w * 0.5) * ts;
+      const exCy = (ex.row + ex.h * 0.5) * ts;
       ctx.save();
+      const exGlow = ctx.createRadialGradient(exCx, exCy, 6, exCx, exCy, 84 + pulse * 14);
+      exGlow.addColorStop(0, `rgba(45, 212, 191, ${0.24 + pulse * 0.12})`);
+      exGlow.addColorStop(1, "rgba(45, 212, 191, 0)");
+      ctx.fillStyle = exGlow;
+      ctx.beginPath();
+      ctx.arc(exCx, exCy, 84 + pulse * 14, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = `rgba(45, 212, 191, ${0.14 + pulse * 0.1})`;
       ctx.fillRect(ex.col * ts, ex.row * ts, ex.w * ts, ex.h * ts);
       ctx.strokeStyle = palette.extractionCore;
@@ -288,7 +298,7 @@
       ctx.fillStyle = palette.extractionCore;
       ctx.font = "600 11px ui-monospace, Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText("EXIT", (ex.col + ex.w * 0.5) * ts, (ex.row + ex.h * 0.5) * ts + 4);
+      ctx.fillText("EXIT", exCx, exCy + 4);
       ctx.restore();
 
       // Guard patrol routes & vision cones
@@ -400,6 +410,7 @@
         this._drawPlayer(player, timeSec);
       }
 
+      this.drawParticles();
       this.drawVignette();
     }
 
