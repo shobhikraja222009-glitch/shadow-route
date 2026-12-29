@@ -16,6 +16,41 @@
       this.height = canvasCfg.height;
       this.tileSize = canvasCfg.tileSize;
       this.ambientParticles = this._createAmbientParticles(42);
+      this.staticFloorCanvas = this._buildStaticFloorCache();
+    }
+
+    _buildStaticFloorCache() {
+      const off = document.createElement("canvas");
+      off.width = this.width;
+      off.height = this.height;
+      const octx = off.getContext("2d");
+      const ts = this.tileSize;
+
+      octx.fillStyle = palette.floorBase;
+      octx.fillRect(0, 0, this.width, this.height);
+
+      octx.fillStyle = palette.floorAlt;
+      for (let r = 0; r < canvasCfg.gridRows; r += 1) {
+        for (let c = 0; c < canvasCfg.gridCols; c += 1) {
+          if ((r + c) % 2 === 0) {
+            octx.fillRect(c * ts, r * ts, ts, ts);
+          }
+        }
+      }
+
+      octx.strokeStyle = "rgba(96, 145, 190, 0.075)";
+      octx.lineWidth = 1;
+      octx.beginPath();
+      for (let x = 0; x <= this.width; x += ts) {
+        octx.moveTo(x + 0.5, 0);
+        octx.lineTo(x + 0.5, this.height);
+      }
+      for (let y = 0; y <= this.height; y += ts) {
+        octx.moveTo(0, y + 0.5);
+        octx.lineTo(this.width, y + 0.5);
+      }
+      octx.stroke();
+      return off;
     }
 
     _createAmbientParticles(count) {
@@ -200,19 +235,13 @@
     drawLevelScene(level, guardStates, player, timeSec) {
       const ctx = this.ctx;
       const ts = this.tileSize;
-      this.clear();
-
-      // Floor checkerboard subtleties
-      for (let r = 0; r < canvasCfg.gridRows; r += 1) {
-        for (let c = 0; c < canvasCfg.gridCols; c += 1) {
-          if ((r + c) % 2 === 0) {
-            ctx.fillStyle = palette.floorAlt;
-            ctx.fillRect(c * ts, r * ts, ts, ts);
-          }
-        }
+      // Blit pre-rendered static floor + grid cache (single drawImage instead of 220+ rects)
+      if (this.staticFloorCanvas) {
+        ctx.drawImage(this.staticFloorCanvas, 0, 0);
+      } else {
+        this.clear();
+        this.drawGrid(1);
       }
-
-      this.drawGrid(1);
 
       // Shadow zones (safe cover areas with gradients & smooth animation)
       for (let i = 0; i < level.shadowZones.length; i += 1) {
