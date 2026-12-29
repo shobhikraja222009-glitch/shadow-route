@@ -250,6 +250,7 @@
           targetAngle: initAngle,
           animPhase: Math.random() * Math.PI * 2,
           animState: "walk",
+          walkBlend: 1,
           pauseTimer: 0,
           alerted: false,
           alertLevel: 0,
@@ -280,7 +281,8 @@
         if (g.pauseTimer > 0) {
           g.pauseTimer = Math.max(0, g.pauseTimer - dt);
           g.animState = "idle";
-          g.animPhase += dt * 2.2;
+          g.animPhase += dt * 2.4;
+          g.walkBlend += (0 - g.walkBlend) * Math.min(1, dt * 8);
         } else {
           const target = waypoints[g.targetIndex];
           const tx = target.col * ts;
@@ -305,6 +307,7 @@
             g.y += (dy / dist) * Math.min(step, dist);
             g.animState = "walk";
             g.animPhase += dt * 7.5 * (g.def.speed / 75);
+            g.walkBlend += (1 - g.walkBlend) * Math.min(1, dt * 8);
           }
         }
 

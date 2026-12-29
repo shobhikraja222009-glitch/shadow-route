@@ -405,8 +405,9 @@
 
     _drawGuard(g, timeSec) {
       const ctx = this.ctx;
-      const isWalking = g.animState === "walk";
-      const stride = isWalking ? Math.sin(g.animPhase) : 0;
+      const wb = typeof g.walkBlend === "number" ? g.walkBlend : (g.animState === "walk" ? 1 : 0);
+      const stride = Math.sin(g.animPhase) * wb;
+      const bob = Math.abs(Math.sin(g.animPhase)) * 1.2 * wb;
 
       ctx.save();
       ctx.translate(g.x, g.y);
@@ -417,9 +418,18 @@
       ctx.ellipse(0, 7, 13, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Alert meter arc when guard is noticing or has spotted the player
+      // Alert pulse ring + progress meter arc when noticing or spotting player
       if (g.alertLevel > 0.02) {
         const pct = Math.min(1, g.alertLevel);
+        const pulse = 0.5 + 0.5 * Math.sin(timeSec * 10);
+        ctx.strokeStyle = pct > 0.65
+          ? `rgba(244, 63, 94, ${0.28 + pulse * 0.35})`
+          : `rgba(245, 158, 11, ${0.2 + pulse * 0.25})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 24 + pulse * 4, 0, Math.PI * 2);
+        ctx.stroke();
+
         ctx.strokeStyle = pct > 0.65 ? "#f43f5e" : "#f59e0b";
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -436,12 +446,12 @@
       ctx.ellipse(-stride * 5, 6, 4.5, 3, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Heavy armored shoulder pads / torso
+      // Heavy armored shoulder pads / torso with subtle bob
       ctx.fillStyle = g.alerted ? "#4c1423" : "#2e1a24";
       ctx.strokeStyle = g.alerted ? "#fb7185" : "#f43f5e";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.roundRect(-8, -11, 16, 22, 5);
+      ctx.roundRect(-8, -11 - bob * 0.2, 16, 22 + bob * 0.4, 5);
       ctx.fill();
       ctx.stroke();
 
