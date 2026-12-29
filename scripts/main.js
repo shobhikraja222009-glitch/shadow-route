@@ -18,6 +18,9 @@
       this.hudLevelName = document.getElementById("hud-level-name");
       this.hudDifficulty = document.getElementById("hud-difficulty");
       this.hudStealthStatus = document.getElementById("hud-stealth-status");
+      this.caughtScreen = document.getElementById("caught-screen");
+      this.retryBtn = document.getElementById("retry-btn");
+      this.caughtMenuBtn = document.getElementById("caught-menu-btn");
 
       if (!this.canvas || !this.canvas.getContext) {
         console.error("[ShadowRoute] Canvas element or 2D context not available.");
@@ -65,6 +68,14 @@
       if (this.menuBtn) {
         this.menuBtn.addEventListener("click", () => this.returnToMenu());
       }
+
+      if (this.retryBtn) {
+        this.retryBtn.addEventListener("click", () => this.retryLevel());
+      }
+
+      if (this.caughtMenuBtn) {
+        this.caughtMenuBtn.addEventListener("click", () => this.returnToMenu());
+      }
     }
 
     _resizeCanvas() {
@@ -110,6 +121,7 @@
           animState: "walk",
           pauseTimer: 0,
           alerted: false,
+          alertLevel: 0,
         };
       });
 
@@ -173,26 +185,51 @@
       }
     }
 
-    _updateDetection(level) {
-      // Safe zone protection: guards cannot detect the player while hidden in a shadow zone
-      if (this.player.inShadow) {
-        for (let i = 0; i < this.guardStates.length; i += 1) {
-          this.guardStates[i].alerted = false;
-        }
-        this.player.isDetected = false;
-        this._updateStealthHud();
-        return;
-      }
+    _updateDetection(level, dt) {
+      const decayRate = GAME_CONFIG.difficulty.alertDecayRate || 0.35;
+      let anyAlerted = false;
+      let maxAlert = 0;
 
-      let detected = false;
       for (let i = 0; i < this.guardStates.length; i += 1) {
-        const sees = this._canGuardSeePlayer(this.guardStates[i], this.player, level.walls);
-        this.guardStates[i].alerted = sees;
-        if (sees) detected = true;
+        const g = this.guardStates[i];
+        // Safe zone protection: guards cannot detect the player while hidden in a shadow zone
+        const sees = !this.player.inShadow && this._canGuardSeePlayer(g, this.player, level.walls);
+
+        if (sees) {
+          g.alerted = true;
+          const dist = Math.hypot(this.player.x - g.x, this.player.y - g.y);
+          const proximity = 1 - Math.min(1, dist / g.def.visionRange);
+          const fillRate = 0.75 + proximity * 1.15;
+          g.alertLevel = Math.min(1, g.alertLevel + fillRate * dt);
+          anyAlerted = true;
+        } else {
+          g.alerted = false;
+          g.alertLevel = Math.max(0, g.alertLevel - decayRate * dt);
+        }
+
+        if (g.alertLevel > maxAlert) maxAlert = g.alertLevel;
       }
 
-      this.player.isDetected = detected;
+      this.player.isDetected = anyAlerted;
+      this.maxAlert = maxAlert;
       this._updateStealthHud();
+
+      if (maxAlert >= 1) {
+        this._triggerCaught();
+      }
+    }
+
+    _triggerCaught() {
+      this.state = GAME_STATES.CAUGHT;
+      this.player.resetInput();
+      if (this.caughtScreen) this.caughtScreen.classList.add("is-visible");
+    }
+
+    retryLevel() {
+      if (this.caughtScreen) this.caughtScreen.classList.remove("is-visible");
+      this.state = GAME_STATES.PLAYING;
+      this._loadLevel(this.currentLevelIndex);
+      if (this.gameHud) this.gameHud.hidden = false;
     }
 
     _canGuardSeePlayer(guard, player, walls) {
@@ -246,6 +283,7 @@
     startGame() {
       this.state = GAME_STATES.PLAYING;
       if (this.titleScreen) this.titleScreen.classList.remove("is-visible");
+      if (this.caughtScreen) this.caughtScreen.classList.remove("is-visible");
       if (this.gameHud) this.gameHud.hidden = false;
       this._loadLevel(this.currentLevelIndex);
     }
@@ -254,6 +292,7 @@
       this.state = GAME_STATES.MENU;
       this.player.resetInput();
       if (this.titleScreen) this.titleScreen.classList.add("is-visible");
+      if (this.caughtScreen) this.caughtScreen.classList.remove("is-visible");
       if (this.gameHud) this.gameHud.hidden = true;
     }
 
@@ -274,7 +313,7 @@
         const level = LEVELS[this.currentLevelIndex];
         this.player.update(dt, level);
         this._updateGuards(dt);
-        this._updateDetection(level);
+        this._updateDetection(level, dt);
         this.renderer.drawLevelScene(
           level,
           this.guardStates,

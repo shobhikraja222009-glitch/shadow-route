@@ -45,6 +45,26 @@
         </div>
       </section>
 
+      <!-- Caught / Lose Condition Overlay -->
+      <section id="caught-screen" class="screen-overlay" aria-labelledby="caught-title">
+        <div class="title-card caught-card">
+          <div class="eyebrow eyebrow-danger">
+            <span class="status-dot dot-danger" aria-hidden="true"></span>
+            COVER BLOWN
+          </div>
+          <h2 id="caught-title" class="game-title overlay-title">
+            <span class="title-danger">DETECTED</span>
+          </h2>
+          <p class="game-subtitle">
+            A security sentry spotted you outside shadow cover. Time your move and stay in the dark.
+          </p>
+          <div class="title-actions action-row">
+            <button id="retry-btn" class="btn btn-primary" type="button">Retry Sector</button>
+            <button id="caught-menu-btn" class="btn btn-ghost btn-lg" type="button">Title Screen</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Minimal Active Game HUD (shown after clicking Start Game) -->
       <header id="game-hud" class="game-hud" hidden>
         <div class="hud-group">

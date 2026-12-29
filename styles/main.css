@@ -353,6 +353,45 @@ body {
   border: 1px solid rgba(142, 163, 184, 0.28);
 }
 
+.eyebrow-danger {
+  color: var(--accent-danger);
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(244, 63, 94, 0.45);
+}
+
+.dot-danger {
+  background: var(--accent-danger);
+  box-shadow: 0 0 10px var(--accent-danger);
+}
+
+.caught-card {
+  border-color: rgba(244, 63, 94, 0.35);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.7),
+    0 0 42px rgba(244, 63, 94, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.overlay-title {
+  font-size: clamp(2.2rem, 5.5vw, 3.4rem);
+}
+
+.title-danger {
+  display: block;
+  color: var(--accent-danger);
+  text-shadow: 0 0 26px rgba(244, 63, 94, 0.42);
+}
+
+.action-row {
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.btn-lg {
+  padding: 0.9rem 1.4rem;
+  font-size: 0.85rem;
+}
+
 .hud-stealth.is-alert {
   color: var(--accent-danger);
   background: rgba(244, 63, 94, 0.18);

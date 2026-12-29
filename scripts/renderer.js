@@ -393,13 +393,13 @@
       ctx.ellipse(0, 7, 13, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Alert pulse ring when guard detects player
-      if (g.alerted) {
-        const pulse = 0.5 + 0.5 * Math.sin(timeSec * 12);
-        ctx.strokeStyle = `rgba(244, 63, 94, ${0.55 + pulse * 0.45})`;
-        ctx.lineWidth = 2.2;
+      // Alert meter arc when guard is noticing or has spotted the player
+      if (g.alertLevel > 0.02) {
+        const pct = Math.min(1, g.alertLevel);
+        ctx.strokeStyle = pct > 0.65 ? "#f43f5e" : "#f59e0b";
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(0, 0, 18 + pulse * 5, 0, Math.PI * 2);
+        ctx.arc(0, 0, 21, -Math.PI * 0.5, -Math.PI * 0.5 + pct * Math.PI * 2);
         ctx.stroke();
       }
 
@@ -444,13 +444,13 @@
 
       ctx.restore();
 
-      // Floating alert exclamation mark above alerted guard
-      if (g.alerted) {
+      // Floating alert indicator (? while noticing, ! when high alert)
+      if (g.alertLevel > 0.05) {
         ctx.save();
         ctx.font = "800 16px ui-monospace, Consolas, monospace";
         ctx.textAlign = "center";
-        ctx.fillStyle = "#fb7185";
-        ctx.fillText("!", g.x, g.y - 24);
+        ctx.fillStyle = g.alertLevel > 0.6 ? "#fb7185" : "#fbbf24";
+        ctx.fillText(g.alertLevel > 0.6 ? "!" : "?", g.x, g.y - 26);
         ctx.restore();
       }
     }
