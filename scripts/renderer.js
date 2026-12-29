@@ -332,7 +332,7 @@
         ctx.restore();
       }
 
-      // Walls
+      // Walls & tactical obstacles (both block player movement and guard vision)
       for (let i = 0; i < level.walls.length; i += 1) {
         const w = level.walls[i];
         const x = w.col * ts;
@@ -340,13 +340,37 @@
         const pw = w.w * ts;
         const ph = w.h * ts;
 
-        ctx.fillStyle = palette.wallSide;
-        ctx.fillRect(x, y + 6, pw, ph);
-        ctx.fillStyle = palette.wallTop;
-        ctx.fillRect(x, y, pw, ph);
-        ctx.strokeStyle = palette.wallEdge;
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(x + 0.5, y + 0.5, pw - 1, ph - 1);
+        if (w.kind === "obstacle") {
+          // Tactical crate / server obstacle
+          ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+          ctx.fillRect(x + 3, y + 6, pw, ph);
+          ctx.fillStyle = "#223042";
+          ctx.fillRect(x, y, pw, ph);
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 1, y + 1, pw - 2, ph - 2);
+          // Cross-brace panel detail
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x + 6, y + 6);
+          ctx.lineTo(x + pw - 6, y + ph - 6);
+          ctx.moveTo(x + pw - 6, y + 6);
+          ctx.lineTo(x + 6, y + ph - 6);
+          ctx.stroke();
+        } else {
+          // Architectural concrete wall with bevel
+          ctx.fillStyle = palette.wallSide;
+          ctx.fillRect(x, y + 6, pw, ph);
+          ctx.fillStyle = palette.wallTop;
+          ctx.fillRect(x, y, pw, ph);
+          ctx.strokeStyle = palette.wallEdge;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 0.5, y + 0.5, pw - 1, ph - 1);
+          // Subtle top highlight edge
+          ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+          ctx.fillRect(x + 2, y + 2, Math.max(0, pw - 4), 4);
+        }
       }
 
       // Objectives

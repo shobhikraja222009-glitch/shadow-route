@@ -19,16 +19,26 @@
       spawn: { col: 1.5, row: 5.5 },
       extraction: { col: 18, row: 5, w: 1.2, h: 1.8 },
       walls: [
-        { col: 5, row: 2, w: 1, h: 3 },
-        { col: 5, row: 7, w: 1, h: 2 },
-        { col: 10, row: 4, w: 2, h: 3 },
-        { col: 14, row: 1, w: 1, h: 3 },
-        { col: 14, row: 7, w: 1, h: 3 },
+        // Outer perimeter walls framing the sector
+        { col: 0, row: 0, w: 20, h: 0.4, kind: "wall" },
+        { col: 0, row: 10.6, w: 20, h: 0.4, kind: "wall" },
+        // Entry corridor & flank baffles
+        { col: 4, row: 0.4, w: 1, h: 3.1, kind: "wall" },
+        { col: 4, row: 7.5, w: 1, h: 3.1, kind: "wall" },
+        // Tactical cover obstacles (block movement & guard vision)
+        { col: 6.5, row: 4.5, w: 1, h: 1.8, kind: "obstacle" },
+        { col: 10, row: 3.5, w: 2, h: 3, kind: "wall" },
+        { col: 10, row: 8.2, w: 1.2, h: 1.2, kind: "obstacle" },
+        // Exit corridor dividers
+        { col: 14, row: 0.4, w: 1, h: 3.2, kind: "wall" },
+        { col: 14, row: 7.4, w: 1, h: 3.2, kind: "wall" },
+        { col: 16.5, row: 4.8, w: 0.9, h: 1.4, kind: "obstacle" },
       ],
       shadowZones: [
-        { col: 2, row: 1, w: 2.5, h: 2.2 },
-        { col: 7, row: 7.5, w: 2.5, h: 2.2 },
-        { col: 12.2, row: 1.5, w: 1.6, h: 2.6 },
+        { col: 1.8, row: 1.0, w: 2.0, h: 2.4 },
+        { col: 5.2, row: 8.0, w: 2.5, h: 2.2 },
+        { col: 12.2, row: 1.2, w: 1.6, h: 2.6 },
+        { col: 15.2, row: 7.8, w: 2.2, h: 2.2 },
       ],
       guards: [
         {
