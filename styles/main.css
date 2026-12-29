@@ -441,9 +441,23 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.9rem 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 0.85rem 1.15rem;
+  background: linear-gradient(180deg, rgba(5, 8, 13, 0.72) 0%, rgba(5, 8, 13, 0) 100%);
   pointer-events: none;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  pointer-events: auto;
+}
+
+.hud-stat {
+  font-variant-numeric: tabular-nums;
 }
 
 .game-hud[hidden] {
@@ -649,6 +663,18 @@ body {
 /* ==========================================================================
    Responsive Adjustments
    ========================================================================== */
+
+@media (max-width: 720px) {
+  .game-hud {
+    padding: 0.6rem 0.7rem;
+    gap: 0.45rem;
+  }
+
+  .hud-label,
+  .volume-slider {
+    display: none;
+  }
+}
 
 @media (max-width: 600px) {
   .title-card {
