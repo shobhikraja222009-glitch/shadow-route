@@ -28,11 +28,15 @@
             Slip past sweeping vision cones, use cover and darkness, and extract cleanly across 5 escalating sectors.
           </p>
 
-          <div class="title-actions">
+          <div class="title-actions menu-btn-stack">
             <button id="start-btn" class="btn btn-primary" type="button">
               <span class="btn-icon" aria-hidden="true">▶</span>
               Start Game
             </button>
+            <div class="menu-sub-actions">
+              <button id="levels-btn" class="btn btn-secondary" type="button">Levels</button>
+              <button id="howto-btn" class="btn btn-secondary" type="button">How to Play</button>
+            </div>
           </div>
 
           <div class="sector-strip" aria-label="Planned mission sectors">
@@ -41,6 +45,58 @@
             <span class="sector-pill" title="Sector 03: Relay">03</span>
             <span class="sector-pill" title="Sector 04: Vault">04</span>
             <span class="sector-pill" title="Sector 05: Black Site">05</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Levels Selection Overlay -->
+      <section id="levels-screen" class="screen-overlay" aria-labelledby="levels-title">
+        <div class="title-card wide-card">
+          <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            MISSION SELECT
+          </div>
+          <h2 id="levels-title" class="game-title overlay-title">
+            <span class="title-main">SECTORS</span>
+          </h2>
+          <p class="game-subtitle">Choose any sector to deploy directly.</p>
+          <div id="levels-grid" class="levels-grid"></div>
+          <div class="title-actions">
+            <button id="levels-back-btn" class="btn btn-ghost btn-lg" type="button">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- How to Play Overlay -->
+      <section id="howto-screen" class="screen-overlay" aria-labelledby="howto-title">
+        <div class="title-card wide-card">
+          <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            FIELD BRIEFING
+          </div>
+          <h2 id="howto-title" class="game-title overlay-title">
+            <span class="title-main">HOW TO PLAY</span>
+          </h2>
+          <div class="howto-grid">
+            <div class="howto-item">
+              <span class="howto-key">WASD / ARROWS</span>
+              <p>Move smoothly through corridors. Walls and crates block movement and sightlines.</p>
+            </div>
+            <div class="howto-item">
+              <span class="howto-key">SHADOW ZONES</span>
+              <p>Slip inside dark teal-bordered zones to stay <strong>HIDDEN</strong>. Guards cannot detect you there.</p>
+            </div>
+            <div class="howto-item">
+              <span class="howto-key">GUARD CONES</span>
+              <p>Avoid sweeping cones. Being spotted drains your score and fills the alert ring.</p>
+            </div>
+            <div class="howto-item">
+              <span class="howto-key">EXIT &amp; TIMER</span>
+              <p>Reach <strong>EXIT</strong> before the countdown hits zero for a speed bonus.</p>
+            </div>
+          </div>
+          <div class="title-actions">
+            <button id="howto-back-btn" class="btn btn-ghost btn-lg" type="button">Back to Menu</button>
           </div>
         </div>
       </section>

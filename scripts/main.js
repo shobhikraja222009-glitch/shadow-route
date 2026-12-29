@@ -30,6 +30,13 @@
       this.victoryTime = document.getElementById("victory-time");
       this.nextLevelBtn = document.getElementById("next-level-btn");
       this.victoryMenuBtn = document.getElementById("victory-menu-btn");
+      this.levelsScreen = document.getElementById("levels-screen");
+      this.levelsBtn = document.getElementById("levels-btn");
+      this.levelsBackBtn = document.getElementById("levels-back-btn");
+      this.levelsGrid = document.getElementById("levels-grid");
+      this.howtoScreen = document.getElementById("howto-screen");
+      this.howtoBtn = document.getElementById("howto-btn");
+      this.howtoBackBtn = document.getElementById("howto-back-btn");
 
       if (!this.canvas || !this.canvas.getContext) {
         console.error("[ShadowRoute] Canvas element or 2D context not available.");
@@ -51,6 +58,7 @@
       this.rafId = null;
 
       this._bindEvents();
+      this._buildLevelsGrid();
       this._resizeCanvas();
       this._loadLevel(0);
       this._startLoop();
@@ -98,6 +106,56 @@
       if (this.victoryMenuBtn) {
         this.victoryMenuBtn.addEventListener("click", () => this.returnToMenu());
       }
+
+      if (this.levelsBtn) {
+        this.levelsBtn.addEventListener("click", () => this._showOverlay(this.levelsScreen));
+      }
+
+      if (this.levelsBackBtn) {
+        this.levelsBackBtn.addEventListener("click", () => this.returnToMenu());
+      }
+
+      if (this.howtoBtn) {
+        this.howtoBtn.addEventListener("click", () => this._showOverlay(this.howtoScreen));
+      }
+
+      if (this.howtoBackBtn) {
+        this.howtoBackBtn.addEventListener("click", () => this.returnToMenu());
+      }
+    }
+
+    _buildLevelsGrid() {
+      if (!this.levelsGrid) return;
+      this.levelsGrid.innerHTML = "";
+      LEVELS.forEach((level, index) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "level-card";
+        card.innerHTML = `
+          <span class="level-card-code">${level.code}</span>
+          <span class="level-card-name">${level.name}</span>
+          <span class="level-card-meta">${level.difficulty.toUpperCase()} · PAR ${level.parTimeSec}s</span>
+        `;
+        card.addEventListener("click", () => {
+          this.currentLevelIndex = index;
+          this.startGame();
+        });
+        this.levelsGrid.appendChild(card);
+      });
+    }
+
+    _showOverlay(targetOverlay) {
+      const overlays = [
+        this.titleScreen,
+        this.levelsScreen,
+        this.howtoScreen,
+        this.caughtScreen,
+        this.victoryScreen,
+      ];
+      overlays.forEach((el) => {
+        if (!el) return;
+        el.classList.toggle("is-visible", el === targetOverlay);
+      });
     }
 
     _resizeCanvas() {
@@ -400,9 +458,7 @@
 
     startGame() {
       this.state = GAME_STATES.PLAYING;
-      if (this.titleScreen) this.titleScreen.classList.remove("is-visible");
-      if (this.caughtScreen) this.caughtScreen.classList.remove("is-visible");
-      if (this.victoryScreen) this.victoryScreen.classList.remove("is-visible");
+      this._showOverlay(null);
       if (this.gameHud) this.gameHud.hidden = false;
       this._loadLevel(this.currentLevelIndex);
     }
@@ -410,9 +466,7 @@
     returnToMenu() {
       this.state = GAME_STATES.MENU;
       this.player.resetInput();
-      if (this.titleScreen) this.titleScreen.classList.add("is-visible");
-      if (this.caughtScreen) this.caughtScreen.classList.remove("is-visible");
-      if (this.victoryScreen) this.victoryScreen.classList.remove("is-visible");
+      this._showOverlay(this.titleScreen);
       if (this.gameHud) this.gameHud.hidden = true;
     }
 
