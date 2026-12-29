@@ -31,9 +31,14 @@
     // Stealth & movement tuning defaults
     player: Object.freeze({
       radius: 14,
-      walkSpeed: 190,
+      walkSpeed: 195,
       crouchSpeed: 105,
       sprintSpeed: 265,
+      acceleration: 1400,
+      friction: 1600,
+      turnSpeed: 12,
+      walkCycleSpeed: 11,
+      idlePulseSpeed: 2.8,
       shadowVisibilityMultiplier: 0.45,
     }),
 

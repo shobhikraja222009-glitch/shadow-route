@@ -197,7 +197,7 @@
       ctx.restore();
     }
 
-    drawLevelScene(level, guardStates, timeSec) {
+    drawLevelScene(level, guardStates, player, timeSec) {
       const ctx = this.ctx;
       const ts = this.tileSize;
       this.clear();
@@ -331,22 +331,99 @@
         ctx.restore();
       }
 
-      // Player spawn marker
-      const px = level.spawn.col * ts;
-      const py = level.spawn.row * ts;
-      ctx.save();
-      ctx.strokeStyle = palette.playerRing;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(px, py, 16 + pulse * 3, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = palette.playerCore;
-      ctx.beginPath();
-      ctx.arc(px, py, GAME_CONFIG.player.radius - 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      // Player operative
+      if (player) {
+        this._drawPlayer(player, timeSec);
+      }
 
       this.drawVignette();
+    }
+
+    _drawPlayer(player, timeSec) {
+      const ctx = this.ctx;
+      const x = player.x;
+      const y = player.y;
+      const isWalking = player.animState === "walk";
+      const stride = isWalking ? Math.sin(player.animPhase) : 0;
+      const bob = isWalking
+        ? Math.abs(Math.sin(player.animPhase)) * 1.6
+        : Math.sin(player.animPhase) * 0.9;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Ground contact shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(0, 7, 13, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Stealth visibility ring (dimmer & tighter when in shadow cover)
+      const idlePulse = 0.5 + 0.5 * Math.sin(timeSec * 3.0);
+      const ringRadius = player.inShadow ? 17 + idlePulse * 1.5 : 19 + idlePulse * 2.5;
+      ctx.strokeStyle = player.inShadow
+        ? "rgba(45, 212, 191, 0.38)"
+        : "rgba(45, 212, 191, 0.72)";
+      ctx.lineWidth = player.inShadow ? 1.5 : 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, ringRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Rotate character silhouette to match facing direction
+      ctx.rotate(player.facingAngle);
+
+      // Animated boots / feet stride
+      const leftFootX = stride * 5.5;
+      const rightFootX = -stride * 5.5;
+      ctx.fillStyle = "#0b1420";
+      ctx.beginPath();
+      ctx.ellipse(leftFootX, -6, 4.5, 3, 0, 0, Math.PI * 2);
+      ctx.ellipse(rightFootX, 6, 4.5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cloak / tactical shoulders
+      ctx.fillStyle = player.inShadow ? "#101b29" : "#18283b";
+      ctx.strokeStyle = player.inShadow ? "rgba(45, 212, 191, 0.45)" : "#2dd4bf";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(-1.5, 0, 9.5 + bob * 0.25, 11.5 - bob * 0.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Shoulder armor / backpack accent
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.roundRect(-9, -6, 6, 12, 2.5);
+      ctx.fill();
+
+      // Hooded head
+      ctx.fillStyle = player.inShadow ? "#0d1622" : "#1e2f44";
+      ctx.beginPath();
+      ctx.arc(1.5, 0, 7.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp stealth visor / goggles pointing forward
+      ctx.fillStyle = "#2dd4bf";
+      ctx.shadowColor = "rgba(45, 212, 191, 0.9)";
+      ctx.shadowBlur = player.inShadow ? 4 : 8;
+      ctx.beginPath();
+      ctx.ellipse(6.5, -2.7, 1.8, 1.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(6.5, 2.7, 1.8, 1.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Subtle forward chevron while moving
+      if (isWalking) {
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.65)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(13, -4);
+        ctx.lineTo(17, 0);
+        ctx.lineTo(13, 4);
+        ctx.stroke();
+      }
+
+      ctx.restore();
     }
   }
 

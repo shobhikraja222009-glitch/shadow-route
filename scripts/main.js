@@ -5,7 +5,7 @@
 (function (global) {
   "use strict";
 
-  const { GAME_CONFIG, GAME_STATES, LEVELS, Renderer } = global.ShadowRoute;
+  const { GAME_CONFIG, GAME_STATES, LEVELS, Player, Renderer } = global.ShadowRoute;
 
   class ShadowRouteApp {
     constructor() {
@@ -24,6 +24,7 @@
       }
 
       this.renderer = new Renderer(this.canvas);
+      this.player = new Player();
       this.state = GAME_STATES.MENU;
       this.currentLevelIndex = 0;
       this.guardStates = [];
@@ -43,6 +44,18 @@
 
     _bindEvents() {
       window.addEventListener("resize", () => this._resizeCanvas());
+      window.addEventListener("blur", () => this.player.resetInput());
+
+      window.addEventListener("keydown", (event) => {
+        if (this.state !== GAME_STATES.PLAYING) return;
+        if (this.player.setKeyState(event.code, true)) {
+          event.preventDefault();
+        }
+      });
+
+      window.addEventListener("keyup", (event) => {
+        this.player.setKeyState(event.code, false);
+      });
 
       if (this.startBtn) {
         this.startBtn.addEventListener("click", () => this.startGame());
@@ -96,6 +109,8 @@
       if (this.hudLevelBadge) this.hudLevelBadge.textContent = level.code;
       if (this.hudLevelName) this.hudLevelName.textContent = level.name;
       if (this.hudDifficulty) this.hudDifficulty.textContent = level.difficulty.toUpperCase();
+
+      this.player.spawnAt(level.spawn.col, level.spawn.row);
     }
 
     _updateGuards(dt) {
@@ -132,6 +147,7 @@
 
     returnToMenu() {
       this.state = GAME_STATES.MENU;
+      this.player.resetInput();
       if (this.titleScreen) this.titleScreen.classList.add("is-visible");
       if (this.gameHud) this.gameHud.hidden = true;
     }
@@ -150,10 +166,13 @@
         this.renderer.updateAmbient(dt);
         this.renderer.drawMenuScene(this.elapsedTime);
       } else if (this.state === GAME_STATES.PLAYING) {
+        const level = LEVELS[this.currentLevelIndex];
+        this.player.update(dt, level);
         this._updateGuards(dt);
         this.renderer.drawLevelScene(
-          LEVELS[this.currentLevelIndex],
+          level,
           this.guardStates,
+          this.player,
           this.elapsedTime
         );
       }
