@@ -121,6 +121,27 @@
         </div>
       </section>
 
+      <!-- Pause Overlay -->
+      <section id="pause-screen" class="screen-overlay" aria-labelledby="pause-title">
+        <div class="title-card">
+          <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            MISSION PAUSED
+          </div>
+          <h2 id="pause-title" class="game-title overlay-title">
+            <span class="title-main">PAUSED</span>
+          </h2>
+          <p class="game-subtitle">
+            Take a breather. Press Esc or Resume to continue your infiltration.
+          </p>
+          <div class="title-actions action-row">
+            <button id="resume-btn" class="btn btn-primary" type="button">Resume</button>
+            <button id="pause-retry-btn" class="btn btn-ghost btn-lg" type="button">Retry Sector</button>
+            <button id="pause-menu-btn" class="btn btn-ghost btn-lg" type="button">Title Screen</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Victory / Sector Complete Overlay -->
       <section id="victory-screen" class="screen-overlay" aria-labelledby="victory-title">
         <div class="title-card victory-card">
@@ -166,6 +187,7 @@
             <button id="mute-btn" class="btn btn-ghost btn-audio" type="button" title="Toggle mute">SFX</button>
             <input id="volume-slider" class="volume-slider" type="range" min="0" max="100" value="45" aria-label="Volume" />
           </div>
+          <button id="pause-btn" class="btn btn-ghost" type="button" title="Pause game (Esc)">Pause</button>
           <button id="menu-btn" class="btn btn-ghost" type="button">Title Screen</button>
         </div>
       </header>

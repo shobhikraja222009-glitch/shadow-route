@@ -39,6 +39,11 @@
       this.howtoBackBtn = document.getElementById("howto-back-btn");
       this.muteBtn = document.getElementById("mute-btn");
       this.volumeSlider = document.getElementById("volume-slider");
+      this.pauseScreen = document.getElementById("pause-screen");
+      this.pauseBtn = document.getElementById("pause-btn");
+      this.resumeBtn = document.getElementById("resume-btn");
+      this.pauseRetryBtn = document.getElementById("pause-retry-btn");
+      this.pauseMenuBtn = document.getElementById("pause-menu-btn");
 
       if (!this.canvas || !this.canvas.getContext) {
         console.error("[ShadowRoute] Canvas element or 2D context not available.");
@@ -78,6 +83,18 @@
       window.addEventListener("blur", () => this.player.resetInput());
 
       window.addEventListener("keydown", (event) => {
+        if (event.code === "Escape" || event.code === "KeyP") {
+          if (this.state === GAME_STATES.PLAYING) {
+            this.pauseGame();
+            event.preventDefault();
+            return;
+          }
+          if (this.state === GAME_STATES.PAUSED) {
+            this.resumeGame();
+            event.preventDefault();
+            return;
+          }
+        }
         if (this.state !== GAME_STATES.PLAYING) return;
         if (this.player.setKeyState(event.code, true)) {
           event.preventDefault();
@@ -144,6 +161,36 @@
           this.audio.setVolume(Number(event.target.value) / 100);
         });
       }
+
+      if (this.pauseBtn) {
+        this.pauseBtn.addEventListener("click", () => this.pauseGame());
+      }
+
+      if (this.resumeBtn) {
+        this.resumeBtn.addEventListener("click", () => this.resumeGame());
+      }
+
+      if (this.pauseRetryBtn) {
+        this.pauseRetryBtn.addEventListener("click", () => this.retryLevel());
+      }
+
+      if (this.pauseMenuBtn) {
+        this.pauseMenuBtn.addEventListener("click", () => this.returnToMenu());
+      }
+    }
+
+    pauseGame() {
+      if (this.state !== GAME_STATES.PLAYING) return;
+      this.state = GAME_STATES.PAUSED;
+      this.player.resetInput();
+      this._showOverlay(this.pauseScreen);
+    }
+
+    resumeGame() {
+      if (this.state !== GAME_STATES.PAUSED) return;
+      this.state = GAME_STATES.PLAYING;
+      this.lastTimestamp = 0;
+      this._showOverlay(null);
     }
 
     _loadUnlockedCount() {
@@ -217,6 +264,7 @@
         this.titleScreen,
         this.levelsScreen,
         this.howtoScreen,
+        this.pauseScreen,
         this.caughtScreen,
         this.victoryScreen,
       ];
@@ -484,7 +532,7 @@
     }
 
     retryLevel() {
-      if (this.caughtScreen) this.caughtScreen.classList.remove("is-visible");
+      this._showOverlay(null);
       this.state = GAME_STATES.PLAYING;
       this._loadLevel(this.currentLevelIndex);
       if (this.gameHud) this.gameHud.hidden = false;
@@ -561,12 +609,13 @@
         Math.min(GAME_CONFIG.canvas.maxDelta, rawDt)
       );
       this.lastTimestamp = timestamp;
-      this.elapsedTime += dt;
 
       if (this.state === GAME_STATES.MENU) {
+        this.elapsedTime += dt;
         this.renderer.updateAmbient(dt);
         this.renderer.drawMenuScene(this.elapsedTime);
       } else if (this.state === GAME_STATES.PLAYING) {
+        this.elapsedTime += dt;
         const level = LEVELS[this.currentLevelIndex];
         this.levelTime += dt;
         this.timeRemaining = Math.max(0, this.timeRemaining - dt);
