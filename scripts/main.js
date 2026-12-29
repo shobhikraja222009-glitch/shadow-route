@@ -5,7 +5,7 @@
 (function (global) {
   "use strict";
 
-  const { GAME_CONFIG, GAME_STATES, LEVELS, Player, Renderer } = global.ShadowRoute;
+  const { GAME_CONFIG, GAME_STATES, LEVELS, AudioEngine, Player, Renderer } = global.ShadowRoute;
 
   class ShadowRouteApp {
     constructor() {
@@ -37,6 +37,8 @@
       this.howtoScreen = document.getElementById("howto-screen");
       this.howtoBtn = document.getElementById("howto-btn");
       this.howtoBackBtn = document.getElementById("howto-back-btn");
+      this.muteBtn = document.getElementById("mute-btn");
+      this.volumeSlider = document.getElementById("volume-slider");
 
       if (!this.canvas || !this.canvas.getContext) {
         console.error("[ShadowRoute] Canvas element or 2D context not available.");
@@ -44,6 +46,7 @@
       }
 
       this.renderer = new Renderer(this.canvas);
+      this.audio = AudioEngine ? new AudioEngine() : null;
       this.player = new Player();
       this.state = GAME_STATES.MENU;
       this.currentLevelIndex = 0;
@@ -126,6 +129,20 @@
 
       if (this.howtoBackBtn) {
         this.howtoBackBtn.addEventListener("click", () => this.returnToMenu());
+      }
+
+      if (this.muteBtn && this.audio) {
+        this.muteBtn.addEventListener("click", () => {
+          const muted = this.audio.toggleMute();
+          this.muteBtn.textContent = muted ? "MUTE" : "SFX";
+          this.muteBtn.classList.toggle("is-muted", muted);
+        });
+      }
+
+      if (this.volumeSlider && this.audio) {
+        this.volumeSlider.addEventListener("input", (event) => {
+          this.audio.setVolume(Number(event.target.value) / 100);
+        });
       }
     }
 
@@ -354,6 +371,7 @@
 
       // Apply score penalty while actively detected by a guard
       if (anyAlerted) {
+        if (this.audio) this.audio.playAlert(maxAlert > 0.6);
         this.penaltyCooldown -= dt;
         if (this.penaltyCooldown <= 0) {
           this.score = Math.max(0, this.score - 50);
@@ -413,6 +431,7 @@
     _triggerVictory(level) {
       this.state = GAME_STATES.LEVEL_COMPLETE;
       this.player.resetInput();
+      if (this.audio) this.audio.playVictory();
 
       const timeBonus = Math.max(0, Math.round(this.timeRemaining * 25));
       const baseScore = 500 + level.id * 100;
@@ -460,6 +479,7 @@
     _triggerCaught() {
       this.state = GAME_STATES.CAUGHT;
       this.player.resetInput();
+      if (this.audio) this.audio.playDefeat();
       if (this.caughtScreen) this.caughtScreen.classList.add("is-visible");
     }
 
@@ -520,6 +540,7 @@
 
     startGame() {
       this.state = GAME_STATES.PLAYING;
+      if (this.audio) this.audio.startMusic();
       this._showOverlay(null);
       if (this.gameHud) this.gameHud.hidden = false;
       this._loadLevel(this.currentLevelIndex);
@@ -550,6 +571,9 @@
         this.levelTime += dt;
         this.timeRemaining = Math.max(0, this.timeRemaining - dt);
         this.player.update(dt, level);
+        if (this.player.isMoving && this.audio) {
+          this.audio.playFootstep(this.player.inShadow);
+        }
         this._updateGuards(dt);
         this._updateDetection(level, dt);
         if (this.state === GAME_STATES.PLAYING && this.timeRemaining <= 0) {

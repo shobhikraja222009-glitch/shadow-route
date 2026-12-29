@@ -619,6 +619,33 @@ body {
   border-color: rgba(244, 63, 94, 0.55);
 }
 
+.audio-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 7px;
+  background: rgba(8, 16, 26, 0.72);
+  border: 1px solid var(--border-subtle);
+}
+
+.btn-audio {
+  padding: 0.24rem 0.5rem;
+  font-size: 0.66rem;
+}
+
+.btn-audio.is-muted {
+  color: var(--text-muted);
+  opacity: 0.65;
+}
+
+.volume-slider {
+  width: 64px;
+  height: 4px;
+  accent-color: var(--accent-teal);
+  cursor: pointer;
+}
+
 /* ==========================================================================
    Responsive Adjustments
    ========================================================================== */

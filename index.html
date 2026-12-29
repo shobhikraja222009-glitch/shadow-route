@@ -162,6 +162,10 @@
         <div class="hud-group">
           <span id="hud-timer" class="hud-stat hud-timer" title="Time remaining">00:35</span>
           <span id="hud-score" class="hud-stat hud-score" title="Current score">SCORE 0</span>
+          <div class="audio-controls" aria-label="Audio controls">
+            <button id="mute-btn" class="btn btn-ghost btn-audio" type="button" title="Toggle mute">SFX</button>
+            <input id="volume-slider" class="volume-slider" type="range" min="0" max="100" value="45" aria-label="Volume" />
+          </div>
           <button id="menu-btn" class="btn btn-ghost" type="button">Title Screen</button>
         </div>
       </header>
@@ -170,6 +174,7 @@
 
   <script src="scripts/config.js"></script>
   <script src="scripts/levels.js"></script>
+  <script src="scripts/audio.js"></script>
   <script src="scripts/player.js"></script>
   <script src="scripts/renderer.js"></script>
   <script src="scripts/main.js"></script>
