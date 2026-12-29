@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadow Route — 2D Stealth Game</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="game-shell" class="game-shell">
+    <main id="viewport" class="viewport" aria-label="Shadow Route game viewport">
+      <canvas id="game-canvas" width="1280" height="720" aria-label="Shadow Route 2D canvas"></canvas>
+
+      <!-- Title / Initial Screen Overlay -->
+      <section id="title-screen" class="screen-overlay is-visible" aria-labelledby="game-title">
+        <div class="title-card">
+          <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            TACTICAL 2D STEALTH
+          </div>
+
+          <h1 id="game-title" class="game-title">
+            <span class="title-accent">SHADOW</span>
+            <span class="title-main">ROUTE</span>
+          </h1>
+
+          <p class="game-subtitle">
+            Slip past sweeping vision cones, use cover and darkness, and extract cleanly across 5 escalating sectors.
+          </p>
+
+          <div class="title-actions">
+            <button id="start-btn" class="btn btn-primary" type="button">
+              <span class="btn-icon" aria-hidden="true">▶</span>
+              Start Game
+            </button>
+          </div>
+
+          <div class="sector-strip" aria-label="Planned mission sectors">
+            <span class="sector-pill" title="Sector 01: Courtyard">01</span>
+            <span class="sector-pill" title="Sector 02: Archive">02</span>
+            <span class="sector-pill" title="Sector 03: Relay">03</span>
+            <span class="sector-pill" title="Sector 04: Vault">04</span>
+            <span class="sector-pill" title="Sector 05: Black Site">05</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Minimal Active Game HUD (shown after clicking Start Game) -->
+      <header id="game-hud" class="game-hud" hidden>
+        <div class="hud-group">
+          <span id="hud-level-badge" class="hud-badge">SECTOR 01</span>
+          <span id="hud-level-name" class="hud-label">Courtyard Entry</span>
+          <span id="hud-difficulty" class="hud-meta">EASY</span>
+        </div>
+        <div class="hud-group">
+          <button id="menu-btn" class="btn btn-ghost" type="button">Title Screen</button>
+        </div>
+      </header>
+    </main>
+  </div>
+
+  <script src="scripts/config.js"></script>
+  <script src="scripts/levels.js"></script>
+  <script src="scripts/renderer.js"></script>
+  <script src="scripts/main.js"></script>
+</body>
+</html>
