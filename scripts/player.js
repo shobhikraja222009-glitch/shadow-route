@@ -47,6 +47,10 @@
       this.animPhase = 0;
       this.isMoving = false;
       this.inShadow = false;
+      this.shadowBlend = 0;
+      this.shadowFeedbackTimer = 0;
+      this.shadowFeedbackType = null;
+      this.isDetected = false;
 
       this.keys = {
         up: false,
@@ -68,6 +72,10 @@
       this.animPhase = 0;
       this.isMoving = false;
       this.inShadow = false;
+      this.shadowBlend = 0;
+      this.shadowFeedbackTimer = 0;
+      this.shadowFeedbackType = null;
+      this.isDetected = false;
       this.resetInput();
     }
 
@@ -163,7 +171,24 @@
       }
 
       // Detect if inside any shadow cover zone
+      const wasInShadow = this.inShadow;
       this.inShadow = Boolean(level && level.shadowZones && this._isInShadowZone(level.shadowZones));
+
+      // Trigger enter/exit feedback transition
+      if (this.inShadow !== wasInShadow) {
+        this.shadowFeedbackTimer = 1.0;
+        this.shadowFeedbackType = this.inShadow ? "enter" : "exit";
+        if (this.inShadow) {
+          this.isDetected = false;
+        }
+      }
+
+      // Smoothly blend shadow visual state and decay transition feedback
+      const targetBlend = this.inShadow ? 1 : 0;
+      this.shadowBlend += (targetBlend - this.shadowBlend) * Math.min(1, dt * 8);
+      if (this.shadowFeedbackTimer > 0) {
+        this.shadowFeedbackTimer = Math.max(0, this.shadowFeedbackTimer - dt * 1.6);
+      }
     }
 
     _moveToward(current, target, maxDelta) {

@@ -330,6 +330,36 @@ body {
   border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
+.hud-stealth {
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.hud-stealth.is-hidden {
+  color: var(--accent-teal);
+  background: rgba(45, 212, 191, 0.16);
+  border: 1px solid rgba(45, 212, 191, 0.5);
+  box-shadow: 0 0 14px rgba(45, 212, 191, 0.22);
+}
+
+.hud-stealth.is-exposed {
+  color: var(--text-muted);
+  background: rgba(142, 163, 184, 0.12);
+  border: 1px solid rgba(142, 163, 184, 0.28);
+}
+
+.hud-stealth.is-alert {
+  color: var(--accent-danger);
+  background: rgba(244, 63, 94, 0.18);
+  border: 1px solid rgba(244, 63, 94, 0.55);
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.3);
+}
+
 /* ==========================================================================
    Responsive Adjustments
    ========================================================================== */

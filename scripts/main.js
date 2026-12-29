@@ -17,6 +17,7 @@
       this.hudLevelBadge = document.getElementById("hud-level-badge");
       this.hudLevelName = document.getElementById("hud-level-name");
       this.hudDifficulty = document.getElementById("hud-difficulty");
+      this.hudStealthStatus = document.getElementById("hud-stealth-status");
 
       if (!this.canvas || !this.canvas.getContext) {
         console.error("[ShadowRoute] Canvas element or 2D context not available.");
@@ -138,6 +139,74 @@
       }
     }
 
+    _updateDetection(level) {
+      // Safe zone protection: guards cannot detect the player while hidden in a shadow zone
+      if (this.player.inShadow) {
+        this.player.isDetected = false;
+        this._updateStealthHud();
+        return;
+      }
+
+      let detected = false;
+      for (let i = 0; i < this.guardStates.length; i += 1) {
+        if (this._canGuardSeePlayer(this.guardStates[i], this.player, level.walls)) {
+          detected = true;
+          break;
+        }
+      }
+
+      this.player.isDetected = detected;
+      this._updateStealthHud();
+    }
+
+    _canGuardSeePlayer(guard, player, walls) {
+      const dx = player.x - guard.x;
+      const dy = player.y - guard.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > guard.def.visionRange) return false;
+
+      const angleToPlayer = Math.atan2(dy, dx);
+      let diff = angleToPlayer - guard.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+
+      const halfCone = ((guard.def.visionAngleDeg * Math.PI) / 180) * 0.5;
+      if (Math.abs(diff) > halfCone) return false;
+
+      // Simple ray-march line-of-sight check against walls
+      const ts = GAME_CONFIG.canvas.tileSize;
+      const steps = Math.max(4, Math.ceil(dist / 12));
+      for (let s = 1; s < steps; s += 1) {
+        const t = s / steps;
+        const px = guard.x + dx * t;
+        const py = guard.y + dy * t;
+        for (let w = 0; w < walls.length; w += 1) {
+          const wall = walls[w];
+          const wx = wall.col * ts;
+          const wy = wall.row * ts;
+          if (px >= wx && px <= wx + wall.w * ts && py >= wy && py <= wy + wall.h * ts) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    _updateStealthHud() {
+      if (!this.hudStealthStatus) return;
+      this.hudStealthStatus.classList.remove("is-hidden", "is-exposed", "is-alert");
+      if (this.player.isDetected) {
+        this.hudStealthStatus.textContent = "SPOTTED";
+        this.hudStealthStatus.classList.add("is-alert");
+      } else if (this.player.inShadow) {
+        this.hudStealthStatus.textContent = "HIDDEN";
+        this.hudStealthStatus.classList.add("is-hidden");
+      } else {
+        this.hudStealthStatus.textContent = "EXPOSED";
+        this.hudStealthStatus.classList.add("is-exposed");
+      }
+    }
+
     startGame() {
       this.state = GAME_STATES.PLAYING;
       if (this.titleScreen) this.titleScreen.classList.remove("is-visible");
@@ -169,6 +238,7 @@
         const level = LEVELS[this.currentLevelIndex];
         this.player.update(dt, level);
         this._updateGuards(dt);
+        this._updateDetection(level);
         this.renderer.drawLevelScene(
           level,
           this.guardStates,

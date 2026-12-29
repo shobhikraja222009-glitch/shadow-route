@@ -214,21 +214,66 @@
 
       this.drawGrid(1);
 
-      // Shadow zones (cover areas)
+      // Shadow zones (safe cover areas with gradients & smooth animation)
       for (let i = 0; i < level.shadowZones.length; i += 1) {
         const z = level.shadowZones[i];
         const x = z.col * ts;
         const y = z.row * ts;
         const w = z.w * ts;
         const h = z.h * ts;
+        const cx = x + w * 0.5;
+        const cy = y + h * 0.5;
+        const zonePulse = 0.5 + 0.5 * Math.sin(timeSec * 2.2 + i * 1.3);
 
-        ctx.fillStyle = palette.shadowZone;
+        ctx.save();
+        // Multi-stop radial darkness gradient
+        const darkGrad = ctx.createRadialGradient(
+          cx,
+          cy,
+          Math.min(w, h) * 0.12,
+          cx,
+          cy,
+          Math.max(w, h) * 0.72
+        );
+        darkGrad.addColorStop(0, "rgba(2, 5, 10, 0.88)");
+        darkGrad.addColorStop(0.7, "rgba(3, 8, 15, 0.72)");
+        darkGrad.addColorStop(1, "rgba(8, 22, 32, 0.42)");
+        ctx.fillStyle = darkGrad;
         ctx.fillRect(x, y, w, h);
-        ctx.strokeStyle = palette.shadowBorder;
+
+        // Subtle inner teal edge glow when animated
+        const rimGrad = ctx.createLinearGradient(x, y, x, y + h);
+        rimGrad.addColorStop(0, `rgba(45, 212, 191, ${0.05 + zonePulse * 0.05})`);
+        rimGrad.addColorStop(0.5, "rgba(45, 212, 191, 0)");
+        rimGrad.addColorStop(1, `rgba(45, 212, 191, ${0.04 + zonePulse * 0.05})`);
+        ctx.fillStyle = rimGrad;
+        ctx.fillRect(x, y, w, h);
+
+        // Smoothly marching dashed border
+        ctx.strokeStyle = `rgba(45, 212, 191, ${0.2 + zonePulse * 0.22})`;
         ctx.lineWidth = 1.5;
-        ctx.setLineDash([5, 5]);
+        ctx.setLineDash([6, 6]);
+        ctx.lineDashOffset = -timeSec * 14;
         ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
         ctx.setLineDash([]);
+
+        // Corner tactical brackets
+        const b = 10;
+        ctx.strokeStyle = `rgba(45, 212, 191, ${0.42 + zonePulse * 0.3})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y + b); ctx.lineTo(x, y); ctx.lineTo(x + b, y);
+        ctx.moveTo(x + w - b, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + b);
+        ctx.moveTo(x, y + h - b); ctx.lineTo(x, y + h); ctx.lineTo(x + b, y + h);
+        ctx.moveTo(x + w - b, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - b);
+        ctx.stroke();
+
+        // Subtle drifting shadow indicator label
+        ctx.fillStyle = `rgba(45, 212, 191, ${0.22 + zonePulse * 0.14})`;
+        ctx.font = "600 10px ui-monospace, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("SHADOW ZONE", cx, y + 16);
+        ctx.restore();
       }
 
       // Extraction zone
@@ -358,16 +403,37 @@
       ctx.ellipse(0, 7, 13, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Stealth visibility ring (dimmer & tighter when in shadow cover)
+      // Stealth visibility ring (dimmer & tighter when in shadow cover, red when detected)
       const idlePulse = 0.5 + 0.5 * Math.sin(timeSec * 3.0);
       const ringRadius = player.inShadow ? 17 + idlePulse * 1.5 : 19 + idlePulse * 2.5;
-      ctx.strokeStyle = player.inShadow
-        ? "rgba(45, 212, 191, 0.38)"
-        : "rgba(45, 212, 191, 0.72)";
-      ctx.lineWidth = player.inShadow ? 1.5 : 2;
+      if (player.isDetected) {
+        ctx.strokeStyle = `rgba(244, 63, 94, ${0.75 + idlePulse * 0.25})`;
+        ctx.lineWidth = 2.6;
+      } else if (player.inShadow) {
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.42)";
+        ctx.lineWidth = 1.6;
+      } else {
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.72)";
+        ctx.lineWidth = 2;
+      }
       ctx.beginPath();
       ctx.arc(0, 0, ringRadius, 0, Math.PI * 2);
       ctx.stroke();
+
+      // Enter / exit safe zone expanding ripple feedback
+      if (player.shadowFeedbackTimer > 0) {
+        const progress = 1 - player.shadowFeedbackTimer;
+        const rippleR = 16 + progress * 28;
+        const rippleAlpha = player.shadowFeedbackTimer * 0.75;
+        ctx.strokeStyle =
+          player.shadowFeedbackType === "enter"
+            ? `rgba(45, 212, 191, ${rippleAlpha})`
+            : `rgba(245, 158, 11, ${rippleAlpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, rippleR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
       // Rotate character silhouette to match facing direction
       ctx.rotate(player.facingAngle);
@@ -424,6 +490,19 @@
       }
 
       ctx.restore();
+
+      // Floating enter/exit feedback label above player
+      if (player.shadowFeedbackTimer > 0) {
+        const progress = 1 - player.shadowFeedbackTimer;
+        const label = player.shadowFeedbackType === "enter" ? "HIDDEN" : "EXPOSED";
+        ctx.save();
+        ctx.globalAlpha = player.shadowFeedbackTimer;
+        ctx.font = "700 11px ui-monospace, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = player.shadowFeedbackType === "enter" ? "#2dd4bf" : "#f59e0b";
+        ctx.fillText(label, x, y - 28 - progress * 10);
+        ctx.restore();
+      }
     }
   }
 
