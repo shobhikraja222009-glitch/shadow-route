@@ -195,28 +195,34 @@
       parTimeSec: 65,
       guardSpeedMultiplier: 1.36,
       visionMultiplier: 1.24,
-      description: "Narrow chokepoints demand disciplined use of shadow pockets.",
-      spawn: { col: 1.5, row: 1.8 },
-      extraction: { col: 18, row: 8.5, w: 1.2, h: 1.5 },
+      description: "Complex vault chokepoints, four sentries, and scarce shadow pockets.",
+      spawn: { col: 1.4, row: 1.8 },
+      extraction: { col: 18, row: 8.4, w: 1.2, h: 1.5 },
       walls: [
-        { col: 3, row: 3, w: 4, h: 1 },
-        { col: 3, row: 7, w: 4, h: 1 },
-        { col: 9, row: 1, w: 1, h: 4 },
-        { col: 9, row: 7, w: 1, h: 3 },
-        { col: 12, row: 3, w: 4, h: 1 },
-        { col: 12, row: 7, w: 4, h: 1 },
+        // Outer perimeter framing
+        { col: 0, row: 0, w: 20, h: 0.4, kind: "wall" },
+        { col: 0, row: 10.6, w: 20, h: 0.4, kind: "wall" },
+        // Vault chambers & chokepoints
+        { col: 3, row: 3.0, w: 4, h: 1, kind: "wall" },
+        { col: 3, row: 7.0, w: 4, h: 1, kind: "wall" },
+        { col: 9, row: 0.4, w: 1, h: 4.2, kind: "wall" },
+        { col: 9, row: 6.8, w: 1, h: 3.8, kind: "wall" },
+        { col: 12, row: 3.0, w: 4, h: 1, kind: "wall" },
+        { col: 12, row: 7.0, w: 4, h: 1, kind: "wall" },
+        // Vault security obstacles
+        { col: 5.5, row: 5.0, w: 1.0, h: 1.1, kind: "obstacle" },
+        { col: 13.8, row: 5.0, w: 1.0, h: 1.1, kind: "obstacle" },
       ],
       shadowZones: [
-        { col: 1.2, row: 4.5, w: 2.0, h: 2.0 },
-        { col: 7.2, row: 4.6, w: 1.6, h: 1.8 },
-        { col: 10.4, row: 1.6, w: 1.4, h: 2.0 },
-        { col: 16.2, row: 4.4, w: 2.2, h: 2.2 },
+        { col: 1.2, row: 4.6, w: 1.5, h: 1.8 },
+        { col: 7.2, row: 4.6, w: 1.4, h: 1.7 },
+        { col: 16.4, row: 4.6, w: 1.5, h: 1.7 },
       ],
       guards: [
         {
           id: "g4-1",
           waypoints: [
-            { col: 2.5, row: 5.5 },
+            { col: 2.4, row: 5.5 },
             { col: 8.0, row: 5.5 },
           ],
           speed: 98,
@@ -226,8 +232,8 @@
         {
           id: "g4-2",
           waypoints: [
-            { col: 11.0, row: 2.0 },
-            { col: 11.0, row: 9.0 },
+            { col: 11.0, row: 1.8 },
+            { col: 11.0, row: 9.2 },
           ],
           speed: 102,
           visionRange: 215,
@@ -236,7 +242,7 @@
         {
           id: "g4-3",
           waypoints: [
-            { col: 17.2, row: 2.2 },
+            { col: 17.2, row: 2.0 },
             { col: 17.2, row: 7.8 },
           ],
           speed: 104,
@@ -246,10 +252,10 @@
         {
           id: "g4-4",
           waypoints: [
-            { col: 13.0, row: 5.5 },
-            { col: 16.5, row: 5.5 },
+            { col: 12.6, row: 5.5 },
+            { col: 16.6, row: 5.5 },
           ],
-          speed: 96,
+          speed: 98,
           visionRange: 200,
           visionAngleDeg: 60,
         },
